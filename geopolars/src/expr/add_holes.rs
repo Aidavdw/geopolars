@@ -15,8 +15,8 @@ use crate::common_arguments::{
 use crate::geoarrow::{describe, ensure_same_crs_unless_bare, geometry_series, Geo};
 
 /// The keyword arguments of the Python `add_holes`.
-#[derive(Debug, Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct AddHolesKwargs {
     pub close: Option<CloseRingsKwargs>,
     #[serde(with = "NullPartsDef")]
