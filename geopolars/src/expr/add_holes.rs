@@ -1,7 +1,7 @@
 //! Adding holes to polygons, from another column.
 //! Implements the Python `add_holes`.
 
-use geopolars_compute::{EmptyPolygonExterior, NewRingOrientation, NullParts, OnRowError};
+use geopolars_compute::{ArgKeepNullErrorEmpty, NewRingOrientation, NullParts, OnRowError};
 use geopolars_views::Kind;
 use polars::prelude::*;
 use pyo3_polars::derive::polars_expr;
@@ -10,7 +10,7 @@ use serde::Deserialize;
 use super::close_rings::CloseRingsKwargs;
 use super::construct::{fields_of, listed_parts, paired_rows, parts_storage};
 use crate::common_arguments::{
-    EmptyPolygonExteriorDef, NewRingOrientationDef, NullPartsDef, OnRowErrorDef,
+    ArgKeepNullErrorEmptyDef, NewRingOrientationDef, NullPartsDef, OnRowErrorDef,
 };
 use crate::geoarrow::{describe, ensure_same_crs_unless_bare, geometry_series, Geo};
 
@@ -21,8 +21,8 @@ pub struct AddHolesKwargs {
     pub close: Option<CloseRingsKwargs>,
     #[serde(with = "NullPartsDef")]
     null_parts: NullParts,
-    #[serde(with = "EmptyPolygonExteriorDef")]
-    empty_polygon_exterior: EmptyPolygonExterior,
+    #[serde(with = "ArgKeepNullErrorEmptyDef")]
+    empty_polygon_exterior: ArgKeepNullErrorEmpty,
     #[serde(with = "OnRowErrorDef")]
     on_row_error: OnRowError,
     #[serde(with = "NewRingOrientationDef")]

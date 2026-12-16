@@ -1,8 +1,8 @@
 //! The serde mappings of the arguments that `geopolars/docs/source/reference/common_arguments.rst` documents.
 
 use geopolars_compute::{
-    EarlyCoordCheck, EmptyPolygonExterior, NewHoles, NewRingOrientation, NullParts, OnOutOfBounds,
-    OnRowError, ShortLines,
+    ArgKeepNullEmpty, ArgKeepNullErrorEmpty, EarlyCoordCheck, NewHoles, NewRingOrientation,
+    NullParts, OnOutOfBounds, OnRowError,
 };
 use serde::Deserialize;
 
@@ -37,16 +37,16 @@ pub(crate) enum NullPartsDef {
 }
 
 #[derive(Deserialize)]
-#[serde(remote = "ShortLines", rename_all = "snake_case")]
-pub(crate) enum ShortLinesDef {
+#[serde(remote = "ArgKeepNullEmpty", rename_all = "snake_case")]
+pub(crate) enum ArgKeepNullEmptyDef {
     Null,
     Keep,
     Empty,
 }
 
 #[derive(Deserialize)]
-#[serde(remote = "EmptyPolygonExterior", rename_all = "snake_case")]
-pub(crate) enum EmptyPolygonExteriorDef {
+#[serde(remote = "ArgKeepNullErrorEmpty", rename_all = "snake_case")]
+pub(crate) enum ArgKeepNullErrorEmptyDef {
     Keep,
     Null,
     Error,

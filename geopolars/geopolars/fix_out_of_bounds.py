@@ -8,7 +8,7 @@ from polars.plugins import register_plugin_function
 
 from geopolars._dispatch import on_geometry
 from geopolars._docs import doc
-from geopolars._typing import ShortLines
+from geopolars._typing import ArgKeepNullEmpty
 from geopolars._utils import LIB, validate_one_of
 
 if TYPE_CHECKING:
@@ -42,13 +42,13 @@ class OutOfBounds:
 
     crs_bounds: CrsBounds = "crs"
     action: OutOfBoundsAction = "drop"
-    short_lines: ShortLines = "null"
+    short_lines: ArgKeepNullEmpty = "null"
 
     def __post_init__(self) -> None:
         for name, allowed in [
             ("crs_bounds", CrsBounds),
             ("action", OutOfBoundsAction),
-            ("short_lines", ShortLines),
+            ("short_lines", ArgKeepNullEmpty),
         ]:
             validate_one_of(name, getattr(self, name), allowed)
 
@@ -89,7 +89,7 @@ def fix_out_of_bounds(
     *,
     crs_bounds: CrsBounds = "crs",
     action: OutOfBoundsAction = "drop",
-    short_lines: ShortLines = "null",
+    short_lines: ArgKeepNullEmpty = "null",
 ) -> pl.Expr:
     """Drops, empties, nulls, or clamps the coordinates that lie outside the bounds of the CRS.
 

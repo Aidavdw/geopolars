@@ -2,14 +2,14 @@
 //! Implements the Python `filter_coordinates`.
 
 use geopolars_compute::native::{CoordinateSelection, NonFinite, SelectedAction};
-use geopolars_compute::ShortLines;
+use geopolars_compute::ArgKeepNullEmpty;
 use geopolars_core::with_selected_coords;
 use polars::prelude::*;
 use pyo3_polars::derive::polars_expr;
 use serde::Deserialize;
 
 use super::coords::kernel_output_type_wrapper_same_geometry;
-use crate::common_arguments::ShortLinesDef;
+use crate::common_arguments::ArgKeepNullEmptyDef;
 use crate::geoarrow::{describe, geometry_per_chunk};
 
 #[derive(Deserialize)]
@@ -30,8 +30,8 @@ pub struct NonFiniteKwargs {
     pub(super) include_m: bool,
     #[serde(with = "SelectedActionDef")]
     pub(super) action: SelectedAction,
-    #[serde(with = "ShortLinesDef")]
-    pub(super) short_lines: ShortLines,
+    #[serde(with = "ArgKeepNullEmptyDef")]
+    pub(super) short_lines: ArgKeepNullEmpty,
 }
 
 impl NonFiniteKwargs {

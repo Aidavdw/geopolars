@@ -10,7 +10,7 @@ from polars.plugins import register_plugin_function
 
 from geopolars._dispatch import on_geometry
 from geopolars._docs import doc
-from geopolars._typing import ShortLines
+from geopolars._typing import ArgKeepNullEmpty
 from geopolars._utils import LIB, validate_one_of
 
 if TYPE_CHECKING:
@@ -33,10 +33,13 @@ class NonFinite:
     include_z: bool = True
     include_m: bool = True
     action: NonFiniteAction = "drop"
-    short_lines: ShortLines = "null"
+    short_lines: ArgKeepNullEmpty = "null"
 
     def __post_init__(self) -> None:
-        for name, allowed in [("action", NonFiniteAction), ("short_lines", ShortLines)]:
+        for name, allowed in [
+            ("action", NonFiniteAction),
+            ("short_lines", ArgKeepNullEmpty),
+        ]:
             validate_one_of(name, getattr(self, name), allowed)
 
 
@@ -64,7 +67,7 @@ def filter_coordinates(
     include_z: bool = True,
     include_m: bool = True,
     action: NonFiniteAction = "drop",
-    short_lines: ShortLines = "null",
+    short_lines: ArgKeepNullEmpty = "null",
 ) -> pl.Expr:
     """Finds coordinates that are not finite (NaN, inf) or empty,
     and performs an action on then (make empty, null, or drop).

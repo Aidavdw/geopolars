@@ -2,14 +2,14 @@
 //! Implements the Python `fix_out_of_bounds`.
 
 use geopolars_compute::native::{Bounds, CoordinateSelection, OutOfBoundsAction};
-use geopolars_compute::ShortLines;
+use geopolars_compute::ArgKeepNullEmpty;
 use geopolars_core::{with_clamped_coords, with_selected_coords};
 use polars::prelude::*;
 use pyo3_polars::derive::polars_expr;
 use serde::Deserialize;
 
 use super::coords::kernel_output_type_wrapper_same_geometry;
-use crate::common_arguments::ShortLinesDef;
+use crate::common_arguments::ArgKeepNullEmptyDef;
 use crate::geoarrow::{describe, geometry_per_chunk};
 
 #[derive(Deserialize)]
@@ -29,8 +29,8 @@ pub struct FixOutOfBoundsKwargs {
     bounds: Bounds,
     #[serde(with = "OutOfBoundsActionDef")]
     action: OutOfBoundsAction,
-    #[serde(with = "ShortLinesDef")]
-    short_lines: ShortLines,
+    #[serde(with = "ArgKeepNullEmptyDef")]
+    short_lines: ArgKeepNullEmpty,
 }
 
 fn kernel_output_type_fix_out_of_bounds(

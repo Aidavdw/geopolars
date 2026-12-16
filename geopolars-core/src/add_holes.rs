@@ -1,7 +1,7 @@
 use geopolars_compute::inner_nulls::propagate_inner_nulls_of_polygons;
 use geopolars_compute::native::{close_open_lines, holes_added_to_polygons, orient_lines};
 use geopolars_compute::utils::rows_validity;
-use geopolars_compute::{EmptyPolygonExterior, NewRingOrientation, NullParts, OnRowError};
+use geopolars_compute::{ArgKeepNullErrorEmpty, NewRingOrientation, NullParts, OnRowError};
 use geopolars_views::{GeometryArray, UncheckedStorage};
 use polars_arrow::array::Array;
 use polars_core::prelude::PolarsResult;
@@ -17,7 +17,7 @@ pub fn add_holes(
     holes: &dyn Array,
     listed: bool,
     null_parts: NullParts,
-    empty_polygon_exterior: EmptyPolygonExterior,
+    empty_polygon_exterior: ArgKeepNullErrorEmpty,
     on_row_error: OnRowError,
     close: Option<CloseRings>,
     new_ring_orientation: NewRingOrientation,

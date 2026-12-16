@@ -13,7 +13,7 @@ from polars.plugins import register_plugin_function
 from geopolars._dispatch import _to_expr, on_geometry
 from geopolars._docs import doc
 from geopolars._typing import (
-    EmptyPolygonExterior,
+    ArgKeepNullErrorEmpty,
     NewRingOrientation,
     NullParts,
     OnRowError,
@@ -35,7 +35,7 @@ def _add_holes(
     holes: IntoExprColumn,
     close: CloseRings | None,
     null_parts: NullParts,
-    empty_polygon_exterior: EmptyPolygonExterior,
+    empty_polygon_exterior: ArgKeepNullErrorEmpty,
     on_row_error: OnRowError,
     new_ring_orientation: NewRingOrientation,
 ) -> pl.Expr:
@@ -64,7 +64,7 @@ def add_holes(
     *,
     close: CloseRings | None = None,
     null_parts: NullParts = "null",
-    empty_polygon_exterior: EmptyPolygonExterior = "null",
+    empty_polygon_exterior: ArgKeepNullErrorEmpty = "null",
     on_row_error: OnRowError = "raise",
     new_ring_orientation: NewRingOrientation = "keep",
 ) -> pl.Expr:
@@ -141,7 +141,7 @@ def add_holes(
     # TODO: make this also take empty_parts so the user can decide
     validate_one_of("null_parts", null_parts, NullParts)
     validate_one_of(
-        "empty_polygon_exterior", empty_polygon_exterior, EmptyPolygonExterior
+        "empty_polygon_exterior", empty_polygon_exterior, ArgKeepNullErrorEmpty
     )
     validate_one_of("on_row_error", on_row_error, OnRowError)
     validate_one_of("new_ring_orientation", new_ring_orientation, NewRingOrientation)

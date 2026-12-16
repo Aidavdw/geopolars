@@ -10,9 +10,9 @@
 #[macro_use]
 mod const_generic_dispatch;
 
+mod common_arguments;
 mod early_coord_check;
 mod empty_parts;
-mod empty_polygon_exterior;
 mod error;
 #[cfg(feature = "native")]
 pub mod geoarrow_validity;
@@ -39,12 +39,11 @@ mod per_row;
 pub mod proj;
 #[cfg(feature = "rsgeo")]
 pub mod rsgeo;
-mod short_lines;
 pub mod utils;
 
+pub use common_arguments::{ArgKeepNullEmpty, ArgKeepNullErrorEmpty};
 pub use early_coord_check::EarlyCoordCheck;
 pub use empty_parts::EmptyParts;
-pub use empty_polygon_exterior::EmptyPolygonExterior;
 #[cfg(any(feature = "native", feature = "geos", feature = "rsgeo"))]
 use error::row_or_null;
 pub use error::{CentroidWeight, GeoComputeError, GeoComputeResult};
@@ -53,4 +52,3 @@ pub use new_ring_orientation::{GeometryOrientation, NewHoles, NewRingOrientation
 pub use null_parts::NullParts;
 pub use on_out_of_bounds::OnOutOfBounds;
 pub use on_row_error::OnRowError;
-pub use short_lines::ShortLines;

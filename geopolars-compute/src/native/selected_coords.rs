@@ -38,7 +38,7 @@ use polars_arrow::offset::OffsetsBuffer;
 use super::coordinate_selection::{selected_coords, which_are_not_selected, CoordinateSelection};
 use crate::passing::valid_rows_passing;
 use crate::utils::{copy_ranges, offsets_of};
-use crate::ShortLines;
+use crate::ArgKeepNullEmpty;
 
 /// See `action` of `NonFinite` and `OutOfBounds` in Python.
 #[derive(Debug, Clone, Copy)]
@@ -152,13 +152,13 @@ fn is_too_short<const CHECK_CLOSED: bool, const Z: bool>(
 /// Drops the `selected` vertices from every one of `lists`,
 /// and handles a list that is then [too short](is_too_short) as `short_lines` says.
 /// Returns the new offsets and coordinates, with a mask of the lists that pass.
-/// Only a list that is too short with [ShortLines::Null] fails, and it keeps no vertices.
+/// Only a list that is too short with [ArgKeepNullEmpty::Null] fails, and it keeps no vertices.
 fn without_selected<const CHECK_CLOSED: bool, const Z: bool>(
     lists: &ValidList,
     kind: Lists,
     coords: &ValidCoords,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> (OffsetsBuffer<i64>, ValidCoords, Option<Bitmap>) {
     debug_assert!(
         lists.spans_all_of(coords.len()),
@@ -176,12 +176,12 @@ fn without_selected<const CHECK_CLOSED: bool, const Z: bool>(
                 return kept;
             }
             match short_lines {
-                ShortLines::Keep => kept,
-                ShortLines::Empty => {
+                ArgKeepNullEmpty::Keep => kept,
+                ArgKeepNullEmpty::Empty => {
                     runs.truncate(first_run);
                     0
                 }
-                ShortLines::Null => {
+                ArgKeepNullEmpty::Null => {
                     runs.truncate(first_run);
                     passing
                         .get_or_insert_with(|| MutableBitmap::from_len_set(lists.len()))
@@ -209,7 +209,7 @@ fn without_selected_in_rings(
     rings: &ValidList,
     coords: &ValidCoords,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
     check_closed: bool,
 ) -> (OffsetsBuffer<i64>, ValidCoords, Option<Bitmap>) {
     let kind = Lists::Rings;
@@ -227,7 +227,7 @@ fn without_selected_in_rings(
 pub(super) fn line_strings_without_selected(
     array: &LineStringArray,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> LineStringArray {
     let (offsets, coords, passing) = without_selected::<false, false>(
         array.rows.ignoring_validity(),
@@ -243,7 +243,7 @@ pub(super) fn line_strings_without_selected(
 pub(super) fn multi_points_without_selected(
     array: &MultiPointArray,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> MultiPointArray {
     let (offsets, coords, _) = without_selected::<false, false>(
         array.rows.ignoring_validity(),
@@ -261,7 +261,7 @@ pub(super) fn multi_points_without_selected(
 pub(super) fn polygons_without_selected(
     array: &PolygonArray,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
     check_closed: bool,
 ) -> PolygonArray {
     let (rings, coords, passing) = without_selected_in_rings(
@@ -281,7 +281,7 @@ pub(super) fn polygons_without_selected(
 pub(super) fn multi_line_strings_without_selected(
     array: &MultiLineStringArray,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> MultiLineStringArray {
     let (lines, coords, passing) = without_selected::<false, false>(
         &array.lines,
@@ -300,7 +300,7 @@ pub(super) fn multi_line_strings_without_selected(
 pub(super) fn multi_polygons_without_selected(
     array: &MultiPolygonArray,
     selected: &Bitmap,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
     check_closed: bool,
 ) -> MultiPolygonArray {
     let (rings, coords, passing) = without_selected_in_rings(
@@ -365,7 +365,7 @@ pub fn line_strings_with_selected(
     array: &LineStringArray,
     selection: &CoordinateSelection,
     action: SelectedAction,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> LineStringArray {
     let selected = || selected_coords_bitmap(&array.coords, selection);
     match action {
@@ -384,7 +384,7 @@ pub fn multi_points_with_selected(
     array: &MultiPointArray,
     selection: &CoordinateSelection,
     action: SelectedAction,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> MultiPointArray {
     let selected = || selected_coords_bitmap(&array.coords, selection);
     match action {
@@ -403,7 +403,7 @@ pub fn polygons_with_selected(
     array: &PolygonArray,
     selection: &CoordinateSelection,
     action: SelectedAction,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> PolygonArray {
     let selected = || selected_coords_bitmap(&array.coords, selection);
     match action {
@@ -425,7 +425,7 @@ pub fn multi_line_strings_with_selected(
     array: &MultiLineStringArray,
     selection: &CoordinateSelection,
     action: SelectedAction,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> MultiLineStringArray {
     let selected = || selected_coords_bitmap(&array.coords, selection);
     match action {
@@ -449,7 +449,7 @@ pub fn multi_polygons_with_selected(
     array: &MultiPolygonArray,
     selection: &CoordinateSelection,
     action: SelectedAction,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> MultiPolygonArray {
     let selected = || selected_coords_bitmap(&array.coords, selection);
     match action {

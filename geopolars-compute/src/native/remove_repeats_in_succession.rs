@@ -20,7 +20,7 @@ use super::selected_coords::{
     line_strings_without_selected, multi_line_strings_without_selected,
     multi_points_without_selected, multi_polygons_without_selected, polygons_without_selected,
 };
-use crate::ShortLines;
+use crate::ArgKeepNullEmpty;
 
 /// The `collapsed_lines` of the Python `remove_repeats_in_succession`.
 #[derive(Debug, Clone, Copy)]
@@ -39,7 +39,7 @@ impl CollapsedLines {
 #[derive(Debug, Clone, Copy)]
 pub struct LineOptions {
     pub collapsed_lines: CollapsedLines,
-    pub short_lines: ShortLines,
+    pub short_lines: ArgKeepNullEmpty,
 }
 
 /// Unsets the last vertex of each of `lists` in `repeated`, so that it is kept.
@@ -91,7 +91,7 @@ pub fn multi_points_without_repeats_in_succession(
 ) -> MultiPointArray {
     let rows = array.rows.ignoring_validity();
     let repeated = repeats_in_succession(rows, &array.coords, coincidence, include_z, include_m);
-    multi_points_without_selected(array, &repeated.freeze(), ShortLines::Keep)
+    multi_points_without_selected(array, &repeated.freeze(), ArgKeepNullEmpty::Keep)
 }
 
 /// Takes no [CollapsedLines], as rings always keep both ends.
@@ -100,7 +100,7 @@ pub fn polygons_without_repeats_in_succession(
     coincidence: Coincidence,
     include_z: bool,
     include_m: bool,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> PolygonArray {
     let rings = &array.rings;
     let mut repeated =
@@ -133,7 +133,7 @@ pub fn multi_polygons_without_repeats_in_succession(
     coincidence: Coincidence,
     include_z: bool,
     include_m: bool,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> MultiPolygonArray {
     let rings = &array.rings;
     let mut repeated =

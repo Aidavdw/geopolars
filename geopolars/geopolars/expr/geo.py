@@ -20,10 +20,11 @@ if TYPE_CHECKING:
 
     from geopolars._typing import (
         AngleUnit,
+        ArgKeepNullEmpty,
+        ArgKeepNullErrorEmpty,
         DistanceMethod,
         EarlyCoordCheck,
         EmptyParts,
-        EmptyPolygonExterior,
         IntoExprColumn,
         NewHoles,
         NewRingOrientation,
@@ -31,7 +32,6 @@ if TYPE_CHECKING:
         OnOutOfBounds,
         OnRowError,
         PromoteToMulti,
-        ShortLines,
     )
     from geopolars.centroid import CentroidAnchor, CentroidWeighing
     from geopolars.close_rings import CloseRings
@@ -449,7 +449,7 @@ class ExprGeoNameSpace:
         *,
         close: CloseRings | None = None,
         null_parts: NullParts = "null",
-        empty_polygon_exterior: EmptyPolygonExterior = "null",
+        empty_polygon_exterior: ArgKeepNullErrorEmpty = "null",
         on_row_error: OnRowError = "raise",
         new_ring_orientation: NewRingOrientation = "keep",
     ) -> pl.Expr:
@@ -716,7 +716,7 @@ class ExprGeoNameSpace:
         include_z: bool = True,
         include_m: bool = True,
         action: NonFiniteAction = "drop",
-        short_lines: ShortLines = "null",
+        short_lines: ArgKeepNullEmpty = "null",
     ) -> pl.Expr:
         from geopolars.filter_coordinates import filter_coordinates
 
@@ -735,7 +735,7 @@ class ExprGeoNameSpace:
         *,
         crs_bounds: CrsBounds = "crs",
         action: OutOfBoundsAction = "drop",
-        short_lines: ShortLines = "null",
+        short_lines: ArgKeepNullEmpty = "null",
     ) -> pl.Expr:
         from geopolars.fix_out_of_bounds import fix_out_of_bounds
 
@@ -841,7 +841,7 @@ class ExprGeoNameSpace:
         include_z: bool = True,
         include_m: bool = True,
         collapsed_lines: Literal["keep_ends", "single_vertex"] = "keep_ends",
-        short_lines: ShortLines = "null",
+        short_lines: ArgKeepNullEmpty = "null",
     ) -> pl.Expr:
         from geopolars.remove_repeats_in_succession import (
             remove_repeats_in_succession,

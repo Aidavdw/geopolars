@@ -7,7 +7,7 @@ use polars_arrow::offset::Offsets;
 
 use crate::inner_nulls::MaskedParts;
 use crate::utils::{concatenate_parts_onto_geometry, offsets_of, Built};
-use crate::{EmptyPolygonExterior, GeoComputeError, GeoComputeResult, OnRowError};
+use crate::{ArgKeepNullErrorEmpty, GeoComputeError, GeoComputeResult, OnRowError};
 
 fn null_count(validity: &Option<Bitmap>) -> usize {
     validity.as_ref().map_or(0, Bitmap::unset_bits)
@@ -22,13 +22,13 @@ pub fn holes_added_to_polygons(
     polygons: &PolygonArray,
     holes: MaskedParts<MultiLineStringArray>,
     output_validity: Option<Bitmap>,
-    empty_polygon_exterior: EmptyPolygonExterior,
+    empty_polygon_exterior: ArgKeepNullErrorEmpty,
     on_row_error: OnRowError,
 ) -> GeoComputeResult<PolygonArray> {
     let room = holes_added_to_polygons_have_room(polygons, &holes);
     let mut with_empty_exteriors = None;
     let (holes, output_validity) = match empty_polygon_exterior {
-        EmptyPolygonExterior::Keep => {
+        ArgKeepNullErrorEmpty::Keep => {
             // A polygon without rings would take its first hole as its exterior.
             if room.unset_bits() > 0 {
                 with_empty_exteriors = Some(holes_added_to_polygons_with_empty_exteriors(
@@ -37,14 +37,14 @@ pub fn holes_added_to_polygons(
             }
             (holes, output_validity)
         }
-        EmptyPolygonExterior::Empty => (
+        ArgKeepNullErrorEmpty::Empty => (
             holes_added_to_polygons_null_unkept_rows(holes, &room),
             output_validity,
         ),
-        mode @ (EmptyPolygonExterior::Null | EmptyPolygonExterior::Error) => {
+        mode @ (ArgKeepNullErrorEmpty::Null | ArgKeepNullErrorEmpty::Error) => {
             let with_room = combine_validities_and(output_validity.as_ref(), Some(&room));
             // A row that is null already has no exterior to complain about.
-            if mode == EmptyPolygonExterior::Error
+            if mode == ArgKeepNullErrorEmpty::Error
                 && on_row_error == OnRowError::Raise
                 && null_count(&with_room) > null_count(&output_validity)
             {

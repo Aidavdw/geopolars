@@ -8,7 +8,7 @@ from polars.plugins import register_plugin_function
 
 from geopolars._dispatch import on_geometry
 from geopolars._docs import doc
-from geopolars._typing import ShortLines
+from geopolars._typing import ArgKeepNullEmpty
 from geopolars._utils import LIB, validate_coincidence_tolerances, validate_one_of
 
 if TYPE_CHECKING:
@@ -29,7 +29,7 @@ def remove_repeats_in_succession(
     include_z: bool = True,
     include_m: bool = True,
     collapsed_lines: CollapsedLines = "keep_ends",
-    short_lines: ShortLines = "null",
+    short_lines: ArgKeepNullEmpty = "null",
 ) -> pl.Expr:
     """Removes coincident points in direct succession, leaving only one.
     If `n` repeating points are all at the same place, all but the first are removed,
@@ -77,7 +77,7 @@ def remove_repeats_in_succession(
     """
 
     validate_one_of("collapsed_lines", collapsed_lines, CollapsedLines)
-    validate_one_of("short_lines", short_lines, ShortLines)
+    validate_one_of("short_lines", short_lines, ArgKeepNullEmpty)
     validate_coincidence_tolerances(abs_tol, rel_tol)
 
     def build(column: pl.Expr, _geometry: GeoArrowType) -> pl.Expr:

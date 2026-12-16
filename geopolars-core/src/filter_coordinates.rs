@@ -3,7 +3,7 @@ use geopolars_compute::native::{
     multi_polygons_with_selected, points_with_selected, polygons_with_selected,
     CoordinateSelection, SelectedAction,
 };
-use geopolars_compute::ShortLines;
+use geopolars_compute::ArgKeepNullEmpty;
 use geopolars_views::{
     downcast, Coords, GeometryArray, Kind, LineStringArray, MultiLineStringArray, MultiPointArray,
     MultiPolygonArray, PointArray, PolygonArray,
@@ -20,7 +20,7 @@ pub fn with_selected_coords(
     kind: Kind,
     selection: &CoordinateSelection,
     action: SelectedAction,
-    short_lines: ShortLines,
+    short_lines: ArgKeepNullEmpty,
 ) -> PolarsResult<GeometryArray> {
     let rows = || downcast::<ListArray<i64>>(chunk, "a list of parts");
     Ok(match kind {

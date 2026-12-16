@@ -2,14 +2,14 @@
 //! Implements the Python `remove_repeats_in_succession`.
 
 use geopolars_compute::native::{Coincidence, CollapsedLines, LineOptions};
-use geopolars_compute::ShortLines;
+use geopolars_compute::ArgKeepNullEmpty;
 use geopolars_core::without_repeats_in_succession;
 use polars::prelude::*;
 use pyo3_polars::derive::polars_expr;
 use serde::Deserialize;
 
 use super::coords::kernel_output_type_wrapper_same_geometry;
-use crate::common_arguments::ShortLinesDef;
+use crate::common_arguments::ArgKeepNullEmptyDef;
 use crate::geoarrow::{describe, geometry_per_chunk};
 
 #[derive(Deserialize)]
@@ -29,8 +29,8 @@ pub struct RemoveRepeatsInSuccessionKwargs {
     include_m: bool,
     #[serde(with = "CollapsedLinesDef")]
     collapsed_lines: CollapsedLines,
-    #[serde(with = "ShortLinesDef")]
-    short_lines: ShortLines,
+    #[serde(with = "ArgKeepNullEmptyDef")]
+    short_lines: ArgKeepNullEmpty,
 }
 
 fn kernel_output_type_remove_repeats_in_succession(
